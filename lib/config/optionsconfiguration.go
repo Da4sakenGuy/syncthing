@@ -142,6 +142,20 @@ func (opts *OptionsConfiguration) prepare(guiPWIsSet bool) {
 	if opts.URAccepted > 0 && opts.URUniqueID == "" {
 		opts.URUniqueID = rand.String(8)
 	}
+
+	// Blackbox: LAN-only lockdown. Whatever the config file, the GUI or the
+	// REST API asks for, never talk to the internet: no global discovery,
+	// relays, NAT traversal / STUN, usage or crash reporting, or automatic
+	// upgrades. Local discovery stays on so devices find each other on the
+	// LAN.
+	opts.GlobalAnnEnabled = false
+	opts.RelaysEnabled = false
+	opts.NATEnabled = false
+	opts.StunKeepaliveStartS = 0
+	opts.CREnabled = false
+	opts.URAccepted = -1
+	opts.AutoUpgradeIntervalH = 0
+	opts.LocalAnnEnabled = true
 }
 
 // RequiresRestartOnly returns a copy with only the attributes that require

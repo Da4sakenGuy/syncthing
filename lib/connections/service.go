@@ -248,6 +248,14 @@ func (s *service) handleConns(ctx context.Context) error {
 		case c = <-s.conns:
 		}
 
+		// Blackbox: LAN-only. Drop every connection, incoming or outgoing,
+		// whose remote address is not on a local network.
+		if !c.IsLocal() {
+			slog.WarnContext(ctx, "Rejected non-LAN connection", slogutil.Address(c.RemoteAddr()))
+			c.Close()
+			continue
+		}
+
 		cs := c.ConnectionState()
 
 		// We should have negotiated the next level protocol "bep/1.0" as part
